@@ -32,9 +32,16 @@ def evaluate_skill(skill: dict) -> dict | None:
 
 
 def main() -> None:
-    telemetry_url = os.environ["WORKBENCH_TELEMETRY_URL"]
-    registry_api = os.environ["SKILL_REGISTRY_API"]
-    token = os.environ["SKILL_REGISTRY_TOKEN"]
+    telemetry_url = os.environ.get("WORKBENCH_TELEMETRY_URL", "").strip().rstrip("/")
+    registry_api = os.environ.get("SKILL_REGISTRY_API", "").strip().rstrip("/")
+    token = os.environ.get("SKILL_REGISTRY_TOKEN", "").strip()
+
+    if not telemetry_url or not registry_api or not token:
+        print(
+            "Skipping demotion evaluation: WORKBENCH_TELEMETRY_URL, "
+            "SKILL_REGISTRY_API, or SKILL_REGISTRY_TOKEN is not configured."
+        )
+        return
 
     req = urllib.request.Request(
         f"{telemetry_url}/v1/skills/telemetry?window=30m&lookback=2",
