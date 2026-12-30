@@ -1,0 +1,7 @@
+{
+  "policyId": "REDACTED-001",
+  "priorPremium": 100000,
+  "proposedPremium": 115000,
+  "rateDeltaPct": 15.0,
+  "missingEndorsements": ["ENDORSEMENT-A"]
+}

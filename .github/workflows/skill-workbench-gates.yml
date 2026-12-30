@@ -1,0 +1,44 @@
+name: Skill Workbench Governance & Demotion Gates
+
+on:
+  pull_request:
+    paths:
+      - "skills/**/SkillManifest.yaml"
+      - "skills/**/SKILL.md"
+      - "skills/**/fixtures/**"
+      - "scripts/validate_manifests.py"
+  schedule:
+    - cron: "*/30 * * * *"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  manifest-and-security-gates:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML
+        run: pip install pyyaml
+      - name: Validate Skill Manifests
+        run: python3 scripts/validate_manifests.py
+
+  telemetry-and-auto-demotion:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Evaluate SLA, Unit Economics & Auto-Demote
+        env:
+          WORKBENCH_TELEMETRY_URL: ${{ secrets.WORKBENCH_TELEMETRY_URL }}
+          SKILL_REGISTRY_API: ${{ secrets.SKILL_REGISTRY_API }}
+          SKILL_REGISTRY_TOKEN: ${{ secrets.SKILL_REGISTRY_TOKEN }}
+        run: python3 scripts/evaluate_demotion.py
