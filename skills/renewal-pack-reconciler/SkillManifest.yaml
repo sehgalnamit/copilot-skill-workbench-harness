@@ -1,0 +1,49 @@
+apiVersion: workbench.internal/v1alpha1
+kind: SkillManifest
+metadata:
+  name: renewal-pack-reconciler
+  version: 1.4.0
+  tier: team-shared
+  owner: persona:advisor-ops
+spec:
+  progressiveDisclosure:
+    summary: "Flags renewal exceptions, reconciles exports, and stages client drafts."
+    entryPoint: SKILL.md
+  learning:
+    monitorDiffEdits: true
+    monitorHitlOverrides: true
+    redactBeforeMining: true
+    autoPromotePolicy: false
+    demotionRule:
+      consecutiveBreaches: 2
+      targetTier: personal-lab-draft-only
+  execution:
+    runtime: platform-ephemeral-container
+    scope: per-task
+    poolMode: warm-pooled-ephemeral
+    codeOrigin: llm-synthesized-ephemeral
+    image: registry.internal/golden/python-excel:2026.12
+    ttlSeconds: 300
+    networkMode: default-deny
+    outputInspection:
+      - dlp
+      - schema
+      - secret-scan
+    secrets: []
+  gatewayContract:
+    protocol: mcp+a2a
+    allowedTools:
+      - kb.search_entitled
+      - artifacts.stage_workbook
+      - mail.draft_reply
+    deniedTools:
+      - "admin_*"
+      - "delete_*"
+    mutationPolicy:
+      failClosed: true
+      requireHitlApprovalFor:
+        - mail.send_external
+        - calendar.book_external
+        - crm.update_policy_state
+      idempotencyHeader: X-Idempotency-Key
+      auditSink: receipts-ledger
